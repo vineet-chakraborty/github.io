@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vineet Chakraborty — Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, fast, made by someone who lives in a timeline.
+   IDEA: an editing suite: program monitor on top, tracks beneath, the red playhead runs the page.
+   PICTURE: hero monitor cycling real work, a 6-track timeline of thumbnails (one track per format).
+   COLOUR and TYPE: graphite or paper ground, record-red accent, six muted clip colours; Archivo condensed + Inter.
+   LAYOUT: nav, hero (intro | suite), filterable masonry of 68 pieces, about + experience, contact band, footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f4f1,#121317);--panel:light-dark(#ffffff,#1b1d23);--deep:light-dark(#e9e9e4,#0c0d10);
+--ink:light-dark(#121317,#f1f0ec);--mute:light-dark(#5c5f66,#9a9ca4);--line:light-dark(#d9d9d3,#2b2e36);
+--red:#ff3b30;--redink:light-dark(#d92a20,#ff5a4f);
+--c-ugc:#5b8def;--c-ai:#a070e8;--c-static:#2fb39a;--c-story:#e0a23a;--c-design:#e36b9b;--c-library:#7c8a9e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:80%;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.rec{background:var(--red);border-color:var(--red);color:#fff}
+.btn.rec:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px Archivo,sans-serif;font-stretch:80%;text-decoration:none;margin-right:auto}
+nav .links{display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{padding:10px 12px;border-radius:8px;text-decoration:none;font-weight:500;color:var(--mute)}
+nav .links a:hover{color:var(--ink);background:var(--panel)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.who{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.who img{width:64px;height:64px;border-radius:50%;background:var(--deep)}
+.who span{font-weight:600}.who small{display:block;color:var(--mute);font-size:14px;font-weight:500}
+.hero h1{font-size:clamp(44px,6.4vw,84px);font-stretch:75%}
+.hero h1 em{font-style:normal;color:var(--redink)}
+.lede{font-size:17px;color:var(--mute);max-width:52ch;margin:20px 0 26px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:flex;gap:28px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.stats b{display:block;font:800 30px Archivo,sans-serif;font-stretch:80%}
+.stats span{color:var(--mute);font-size:14px}
+
+/* the suite */
+.suite{background:#16181d;color:#e9e8e4;border-radius:18px;padding:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.55);border:1px solid #2a2d35}
+.mon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;height:clamp(220px,30vw,330px)}
+.mon figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:#000}
+.mon figure img{width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.mon figure.prog{grid-column:span 1;outline:2px solid var(--red);outline-offset:-2px}
+.mon figcaption{position:absolute;left:8px;bottom:8px;right:8px;font:600 11px Inter,sans-serif;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;align-items:center;gap:10px;font:600 12px Inter,sans-serif;color:#9a9ca4;padding:10px 4px}
+.bar .tc{font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.02em}
+.bar .rl{margin-left:auto}
+.tl{position:relative;display:grid;gap:4px}
+.tr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px;align-items:center;cursor:pointer;background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+.tr .lab{font:600 11px Inter,sans-serif;color:#b5b7be;background:#22252c;border-radius:5px;padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .clips{display:flex;gap:2px;height:30px;overflow:hidden;border-radius:5px}
+.tr .clips i{flex:1 0 34px;background-size:cover;background-position:center;border-top:3px solid var(--c);opacity:.85}
+.tr:hover .clips i{opacity:1}
+.tr:hover .lab{color:#fff}
+.head{position:absolute;top:-6px;bottom:-4px;width:2px;background:var(--red);left:calc(92px + (100% - 92px)*var(--p,0));pointer-events:none}
+.head::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:8px solid var(--red)}
+
+/* work */
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.sec-h p{color:var(--mute);margin:8px 0 0;max-width:56ch}
+.filters{position:sticky;top:64px;z-index:10;display:flex;gap:8px;overflow-x:auto;padding:10px 0;background:var(--bg);scrollbar-width:none}
+.filters button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.filters button i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.filters button span{color:var(--mute);font-weight:500}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button[aria-pressed=true] span{color:inherit;opacity:.7}
+.brief{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:14px 0 22px}
+.brief[hidden]{display:none}
+.brief h3{font-size:28px;margin-bottom:8px}
+.brief p{margin:0;color:var(--mute)}
+.brief dl{margin:0;display:grid;gap:12px;align-content:start}
+.brief dt{font-size:13px;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--deep)}
+.grid{columns:4 230px;column-gap:16px}
+.card{break-inside:avoid;margin:0 0 16px;display:block;width:100%;padding:0;border:0;background:var(--panel);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;font:inherit;box-shadow:0 0 0 1px var(--line);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--ink),0 14px 30px -18px rgba(0,0,0,.5)}
+.card img{width:100%;height:auto;background:var(--deep)}
+.card .meta{padding:12px 14px 14px;display:grid;gap:8px}
+.card .cap{font-size:15px;font-weight:500;line-height:1.35}
+.card .tag{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+.card .tag i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.card .tag b{margin-left:auto;font-weight:600;color:var(--redink)}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+.about p{color:var(--mute);font-size:17px;max-width:56ch}
+.xp{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.xp li{position:relative;padding:0 0 26px 24px}
+.xp li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--mute)}
+.xp li.now::before{background:var(--red);border-color:var(--red)}
+.xp h3{font-size:24px}
+.xp .org{font-weight:600;margin-top:4px}
+.xp .when{color:var(--mute);font-size:14px;white-space:nowrap}
+.toolbox{margin-top:26px;display:grid;gap:16px}
+.toolbox h3{font-size:20px;margin-bottom:8px}
+
+/* contact */
+.contact{background:var(--red);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.contact h2{font-size:clamp(40px,6vw,76px);font-stretch:75%}
+.contact p{font-size:18px;margin:14px 0 0;opacity:.92}
+.contact .mail{font:700 clamp(18px,2.2vw,24px) Inter,sans-serif;color:#fff;overflow-wrap:anywhere}
+.contact .cta .btn{background:#fff;color:#121317;border-color:#fff}
+.contact .cta .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.copied{font-size:14px;min-height:20px;margin-top:8px}
+footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(8,9,12,.9);display:grid;place-items:center;padding:20px}
+.viewer[hidden]{display:none}
+.vbox{display:grid;grid-template-columns:minmax(0,auto) minmax(0,320px);gap:22px;max-width:1000px;width:100%;max-height:100%;align-items:center;color:#f1f0ec}
+.vbox img{max-height:min(78vh,760px);width:auto;margin:auto;border-radius:10px}
+.vbox h3{font-size:28px;margin:8px 0 18px}
+.vbox .tag{display:flex;align-items:center;gap:8px;font-size:14px;color:#b5b7be}
+.vbox .tag i{width:9px;height:9px;border-radius:2px;background:var(--c)}
+.vbox .note{color:#9a9ca4;font-size:14px;margin-top:10px}
+.vnav{display:flex;gap:8px;margin-top:22px}
+.vnav .btn{background:#22252c;color:#fff;border-color:#3a3e47}
+.x{position:absolute;top:14px;right:14px}
+
+@media(max-width:900px){.hero,.about,.contact .wrap,.brief{grid-template-columns:minmax(0,1fr)}.vbox{grid-template-columns:minmax(0,1fr)}.vbox img{max-height:58vh}}
+@media(max-width:600px){.mon{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mon figure:nth-child(3){display:none}.tr{grid-template-columns:64px minmax(0,1fr)}.head{left:calc(70px + (100% - 70px)*var(--p,0))}.filters{top:64px}.brand{font-size:16px;gap:7px}nav .wrap{gap:8px}nav .links{flex-wrap:nowrap}.grid{columns:2 150px;column-gap:10px}.card{margin-bottom:10px}.card .meta{padding:10px}.card .cap{font-size:14px}nav .links a{padding:10px 8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.mon figure img{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><span class="dot"></span>Vineet Chakraborty</a>
+  <div class="links"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap hero">
+  <div>
+    <div class="who"><img src="profile.png" width="64" height="64" alt="Vineet Chakraborty"><div><span>Vineet Chakraborty</span><small>Video Editor · Ad Designer</small></div></div>
+    <h1>Hey, I’m Vineet. I cut ads that <em>stop the scroll.</em></h1>
+    <p class="lede">Agency-experienced video editor specialising in Meta ads, UGC and AI-generated video creatives for DTC and Shark Tank brands, with a focus on fast turnarounds, creative testing and performance-driven storytelling.</p>
+    <div class="cta"><a class="btn rec" href="#work"><span class="dot" style="background:#fff"></span>See the work</a><a class="btn" href="https://drive.google.com/file/d/12LUF0ha2W8YBYDanf17U5D5qBr-k16rU/view?usp=drive_link" target="_blank" rel="noopener">Resume ↗</a></div>
+    <div class="stats"><div><b id="st-n">68</b><span>pieces in this reel</span></div><div><b>6</b><span>formats</span></div><div><b>2024</b><span>editing ads since</span></div></div>
+  </div>
+  <div class="suite" aria-label="Edit suite preview">
+    <div class="mon" id="mon"></div>
+    <div class="bar"><span class="dot"></span><span class="tc" id="tc">00:00:00:00</span><span class="rl">Click a track to filter</span></div>
+    <div class="tl" id="tl"><div class="head" id="head"></div></div>
+  </div>
+</div></header>
+
+<section class="band" id="work" style="padding-top:12px"><div class="wrap">
+  <div class="sec-h"><div><h2>Featured work</h2><p>Every piece opens a larger preview with a link to watch the full video.</p></div></div>
+  <div class="filters" id="filters" role="toolbar" aria-label="Filter work by format"></div>
+  <div class="brief" id="brief" hidden></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band" id="about" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap about">
+  <div>
+    <h2>About me</h2>
+    <p>I’m a video editor and ad designer who builds performance creatives end to end: hooks, pacing, motion and the AI shots in between. My work spans talking-head UGC, AI-generated product ads, motion-led static videos and storytelling pieces for brands across healthcare, skincare, fashion, food and more.</p>
+    <div class="toolbox">
+      <div><h3>Tools</h3><div class="chips" id="tools"></div></div>
+      <div><h3>Skills</h3><div class="chips" id="skills"></div></div>
+    </div>
+  </div>
+  <div>
+    <h2 style="font-size:32px;margin-bottom:22px">Experience</h2>
+    <ol class="xp">
+      <li class="now"><h3>Freelance Video Editor</h3><div class="org">Self-employed</div><div class="when">Dec 2025 – Present</div></li>
+      <li><h3>Ad Designer / Video Editor</h3><div class="org">MarketingLab</div><div class="when">Nov 2024 – Jul 2026</div></li>
+      <li><h3>UI/UX Design Intern</h3><div class="org">Internship Studio</div><div class="when">May 2024 – Jun 2024</div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap">
+  <div><h2>Got a product to sell? Let’s cut the ad.</h2><p>Shoot me a message about your next campaign.</p></div>
+  <div>
+    <div class="mail" id="mail">vineetchakraborty111@gmail.com</div>
+    <div class="copied" id="copied" aria-live="polite"></div>
+    <div class="cta" style="margin-top:10px">
+      <button class="btn" id="copy" type="button">Copy email</button>
+      <a class="btn" href="mailto:vineetchakraborty111@gmail.com">Email me</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/vineet-chakraborty-1476a2182/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn ghost" href="https://www.behance.net/vinchakraborty" target="_blank" rel="noopener">Behance ↗</a>
+      <a class="btn ghost" href="https://drive.google.com/file/d/12LUF0ha2W8YBYDanf17U5D5qBr-k16rU/view?usp=drive_link" target="_blank" rel="noopener">Resume ↗</a>
+    </div>
+  </div>
+</div></section>
+<footer><div class="wrap"><span>© 2026 Vineet Chakraborty</span><span>Video Editor · Ad Designer · India</span></div></footer>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Work preview">
+  <button class="btn x" id="vx" type="button" style="background:#22252c;color:#fff;border-color:#3a3e47">Close ✕</button>
+  <div class="vbox">
+    <img id="vimg" alt="">
+    <div>
+      <div class="tag" id="vtag"></div>
+      <h3 id="vcap"></h3>
+      <div id="vact"></div>
+      <div class="vnav"><button class="btn" id="vprev" type="button">← Prev</button><button class="btn" id="vnext" type="button">Next →</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const CATS=[{"k": "ugc", "t": "UGC / Talking-head", "d": "User-generated-style and talking-head videos for social and paid ads. Raw creator footage turned into high-retention, scroll-stopping edits that keep the authenticity and relatability UGC is built on.", "tools": ["Adobe Premiere Pro", "Adobe After Effects"], "skills": ["Video Editing"], "items": [{"c": "UGC video for an Ayurveda healthcare brand, with a few AI clips", "l": "https://drive.google.com/file/d/1VrLPVgO5Zgks8mgAAEGt8Jxv4tPkAcQ1/view?usp=sharing", "f": "ugc-1.jpg"}, {"c": "UGC video for an oil brand, with AI-generated food clips", "l": "https://drive.google.com/file/d/1UwWEiRpm0ZdB5Qf9jiv8aj4qLfMdB7PQ/view?usp=sharing", "f": "ugc-2.jpg"}, {"c": "UGC video for an Ayurveda healthcare brand, with a few AI clips", "l": "https://drive.google.com/file/d/1PNst8Bx3i6r10pWrNraUn58-oPcXz1tP/view?usp=sharing", "f": "ugc-3.jpg"}, {"c": "UGC video for a skincare brand", "l": "https://drive.google.com/file/d/1MvzLXY0HPZXIlFgr4Kjdn5ddVb5gVSgz/view?usp=sharing", "f": "ugc-4.jpg"}, {"c": "UGC video for an oil brand", "l": "https://drive.google.com/file/d/1lXDJDOAV5-zRWtZoiYzTeTvvVG_hVfCW/view?usp=sharing", "f": "ugc-5.jpg"}, {"c": "UGC ad for a sticker brand", "l": "https://drive.google.com/file/d/1XVzhpc1atc5rVpg452k2RJw8rWkEBlfh/view?usp=sharing", "f": "ugc-6.jpg"}, {"c": "UGC video for an Ayurveda healthcare brand", "l": "https://drive.google.com/file/d/1Ib4pbQFOqdDtWXCTqKvA-z_ELzFyXObf/view?usp=sharing", "f": "ugc-7.jpg"}, {"c": "Talking-head promotional ad for a sticker brand", "l": "https://drive.google.com/file/d/1d0RFRWz_GAx-7oxPDvi6SMAIaFAbbfK3/view?usp=drive_link", "f": "ugc-9.jpg"}, {"c": "Talking-head explainer reel for a performance marketing agency owner", "l": "https://drive.google.com/file/d/1xoC21XFnQc76i4vTxMs3doGuN0NDybTv/view?usp=sharing", "f": "ugc-10.jpg"}, {"c": "UGC talking-head video for a stock market research company", "l": "https://drive.google.com/file/d/1F9EOGD901PiW7PS96udcuWySceTav9Ig/view?usp=sharing", "f": "ugc-11.jpg"}, {"c": "UGC video for Vaseline", "l": "https://drive.google.com/file/d/1VcUuL9G9Z3kqUIl_JpQ94lsLJEHyNWuJ/view?usp=sharing", "f": "ugc-12.jpg"}, {"c": "UGC talking-head video for Flaunt", "l": "https://drive.google.com/file/d/1abVYHBmRgbzNps63TbpBFbGOoqyHP4Oc/view?usp=sharing", "f": "ugc-13.jpg"}, {"c": "UGC video for a female reproductive healthcare brand", "l": "https://drive.google.com/file/d/184RzE_-W_qUliA3mv1SaxRponhyw7KrI/view?usp=sharing", "f": "ugc-14.jpg"}, {"c": "Explainer UGC for a male reproductive healthcare brand", "l": "https://drive.google.com/file/d/1RyDc1v0pze3Ca2RcCDXYe1m7Ky05kPgK/view?usp=sharing", "f": "ugc-15.jpg"}]}, {"k": "ai", "t": "AI Videos", "d": "AI-assisted production: generative tools create the images and video sequences, then professional post-production shapes them into cohesive, platform-ready ads with clear storytelling.", "tools": ["Adobe Premiere Pro", "Gemini", "Flow", "Magnific AI", "Higgsfield AI", "OpenArt AI", "ChatGPT", "Kie.ai", "ElevenLabs"], "skills": ["Video Editing", "Creative Ideation", "AI Video Production"], "items": [{"c": "AI-generated reel for a rice brand", "l": "https://drive.google.com/file/d/1CQ-YcRuOdulXJc2-0aoLuFHwDPHcv4C9/view?usp=sharing", "f": "ai-1.jpg"}, {"c": "AI-generated reel for a rice brand", "l": "https://www.instagram.com/reel/DWx5yhsEaEc/", "f": "ai-2.jpg"}, {"c": "AI-generated and edited cinematic model shots for a jewellery brand", "l": "https://drive.google.com/file/d/1mEyFZ9pI4NBfZoVi_91EJZv6s8rZbZmc/view?usp=sharing", "f": "ai-3.jpg"}, {"c": "AI-generated product promo ad for a baby product brand", "l": "https://drive.google.com/file/d/1DW8ZHxZoEUy_ZgfUrb7LIbyMbP0bOQ67/view?usp=drive_link", "f": "ai-4.jpg"}, {"c": "AI-generated product talking ad for a kids' shoe brand", "l": "https://drive.google.com/file/d/18cYjAhFOtT36RrtJCr_abM1qbvIqdY_6/view?usp=sharing", "f": "ai-5.jpg"}, {"c": "AI-generated product talking ad for a kids' shoe brand", "l": "https://drive.google.com/file/d/1YfEqf2BjGUCsRuTv8yOQuFEc8uhIPc6l/view?usp=sharing", "f": "ai-6.jpg"}, {"c": "AI-generated product motion ad for a kids' shoe brand", "l": "https://drive.google.com/file/d/1iQrfVGUUREFuONLXeRtzVsdfXjiNGWc4/view?usp=sharing", "f": "ai-7.jpg"}, {"c": "AI-generated product motion ad for a kids' shoe brand", "l": "https://drive.google.com/file/d/1zFk221TAWIwRdVFiNdSozQsJBoHJGRYy/view?usp=sharing", "f": "ai-8.jpg"}, {"c": "Product talking ad for a skincare brand", "l": "https://drive.google.com/file/d/12FADVEEHH2-Iq-lxvPcYXmlgdC2WsG7e/view?usp=sharing", "f": "ai-9.jpg"}, {"c": "AI-generated fashion reel for a fashion brand", "l": "https://drive.google.com/file/d/1zGhlQ6JXCL4ygu3dFYjLKucgUcXzOQ2k/view?usp=sharing", "f": "ai-10.jpg"}, {"c": "AI product-talking summer sale video for a shoe brand", "l": "https://drive.google.com/file/d/1r1bA-2d6-8q96zLvAK5dJxjaRW9eKF-r/view?usp=sharing", "f": "ai-11.jpg"}, {"c": "AI product-talking summer sale video for a shoe brand (FIFA angle)", "l": "https://drive.google.com/file/d/1RCEnCKlNTKne8TwjnE3sHcs467z-Qblq/view?usp=sharing", "f": "ai-12.jpg"}, {"c": "AI GRWM reel for a fashion brand", "l": "https://drive.google.com/file/d/1L_Ae19EEbjTDG1Inj_XkFY-_5Vw-D2Ln/view?usp=sharing", "f": "ai-13.jpg"}, {"c": "AI UGC video for a perfume brand", "l": "https://drive.google.com/file/d/1AtdBPAnQ4JTWKE4F4gmlmJZka08qRG4Z/view?usp=sharing", "f": "ai-14.jpg"}, {"c": "AI short UGC video for a lingerie brand", "l": "https://drive.google.com/file/d/17tYV-jjposwGPXPS-n-A_Lt0z3xH3Z1x/view?usp=sharing", "f": "ai-15.jpg"}, {"c": "AI video ad for a kids' shoe brand", "l": "https://drive.google.com/file/d/1dO_adfAvrkwNcBapxKuw9ZISAh5qR7xo/view?usp=sharing", "f": "ai-16.jpg"}, {"c": "AI teaser for a shoe cleaner brand launch", "l": "https://drive.google.com/file/d/1a9LXmIx5NRgP0DsWoYoGkZBKZ6Oc8Shs/view?usp=sharing", "f": "ai-17.jpg"}, {"c": "AI teaser for a shoe cleaner brand launch", "l": "https://drive.google.com/file/d/1gnXvO8GI9Pp5i4sPQOMfSM5a6FotcLMG/view?usp=sharing", "f": "ai-18.jpg"}, {"c": "AI POV teaser for a shoe cleaner brand launch", "l": "https://drive.google.com/file/d/184BF7fyQLPmB3hU0dnlq3PYo-Bu9Cpkp/view?usp=sharing", "f": "ai-19.jpg"}, {"c": "AI logo reveal for a shoe cleaner brand", "l": "https://drive.google.com/file/d/170dIMmiqeT0fGTfbhQFeb9evxCHx_2E0/view?usp=sharing", "f": "ai-20.jpg"}, {"c": "AI fashion reel for a kids' clothing brand", "l": "https://drive.google.com/file/d/1Gn1eFG_xblM0PGkw4UzGYPiMP2I0Aehw/view?usp=drive_link", "f": "ai-21.jpg"}, {"c": "AI doctor UGC for a female reproductive healthcare brand", "l": "https://drive.google.com/file/d/1EzMo2uenDEPz8LyKrH32__gcXHghCMY-/view?usp=sharing", "f": "ai-22.jpg"}, {"c": "AI-animated Pixar-style ad for a female reproductive healthcare brand", "l": "https://drive.google.com/file/d/1UNjUDuh7ueK1OvXco52DUen6nIpMwa-_/view?usp=sharing", "f": "ai-23.jpg"}, {"c": "AI-animated skeleton-style ad for a male reproductive healthcare brand", "l": "https://drive.google.com/file/d/1F72Bz86yc_L1gBs_C5bpToN89aQpovqP/view?usp=sharing", "f": "ai-24.jpg"}, {"c": "Animated clay-style ad for a skincare brand", "l": "https://drive.google.com/file/d/1fvi_7Tf9MWvykkrs-yISJsH47aKzpuws/view?usp=sharing", "f": "ai-25.jpg"}, {"c": "AI avatar talking-head video (podcast style) for a men's reproductive healthcare brand", "l": "https://drive.google.com/file/d/1kBccrKtFUuL7ChibF8hfjDjuhR1vFv0f/view?usp=sharing", "f": "ai-26.jpg"}, {"c": "Podcast-style AI avatar video for a men's reproductive healthcare brand", "l": "https://drive.google.com/file/d/1Mlc3XhiTu25SVIR3FOsSUYvMtGJTxpi7/view?usp=sharing", "f": "ai-27.jpg"}]}, {"k": "static", "t": "Static Video & Motion", "d": "Static product creatives turned into Meta video ads with zoom transitions, animated text and ad-paced timing: strong opening hooks, clear product communication and conversion-focused storytelling.", "tools": ["Canva", "Adobe Premiere Pro", "Adobe After Effects"], "skills": ["Video Editing", "Creative Ideation"], "items": [{"c": "Static video ad for a sticker brand", "l": "https://drive.google.com/file/d/1AZkFD_e2ZnStgwAOKrapRbMW9gVIO5P9/view?usp=sharing", "f": "static-1.jpg"}, {"c": "Static video ad for an apparel brand", "l": "https://drive.google.com/file/d/12be8c-pnuIU0nYUm1tcXz4Tp6e8yAM6Q/view?usp=sharing", "f": "static-2.jpg"}, {"c": "Static video ad for an interior decor brand", "l": "https://drive.google.com/file/d/1EemrMtLWDGnTidskS362bH4QNEC4l9Dl/view?usp=sharing", "f": "static-3.jpg"}, {"c": "Static video ad for a sticker brand", "l": "https://drive.google.com/file/d/1GxkgzieSPP60HssAavqbJWMTJC8AxVyt/view?usp=sharing", "f": "static-4.jpg"}, {"c": "Static video ad for a poster brand", "l": "https://drive.google.com/file/d/1UVwvxLHJsNOcCsj2zvVXVno5yeq647sI/view?usp=sharing", "f": "static-5.jpg"}, {"c": "Static video for a jewellery brand", "l": "https://drive.google.com/file/d/1IBnDYdJBtnNJdgn5VRAaadZmhs02iFXD/view?usp=sharing", "f": "static-6.jpg"}, {"c": "Product introduction video for a fitness app", "l": "https://drive.google.com/file/d/1oVVc_3A5e1MlWr89utGjDaND5DD7kVUI/view?usp=sharing", "f": "static-7.jpg"}, {"c": "Basic motion graphics and AI video for a rice brand", "l": "https://drive.google.com/file/d/1pK9MdIdZG0S4m5sJmLsayebZOe6VJ3aO/view?usp=sharing", "f": "static-8.jpg"}, {"c": "Logo reveal static video for a kids' clothing brand", "l": "https://drive.google.com/file/d/1YTVM-FpY6PTbmzS8EtjtqJNEbdwhSm-X/view?usp=drive_link", "f": "static-9.jpg"}]}, {"k": "story", "t": "Storytelling", "d": "Videos built around emotional engagement rather than direct promotion, to build relatability and brand recall, edited for narrative clarity, visual continuity and retention.", "tools": ["Adobe Premiere Pro", "Canva"], "skills": ["Video Editing"], "items": [{"c": "Independence Day video for a saree brand", "l": "https://drive.google.com/file/d/1tbV6Ml5Cc2q6rLCtlIpXmg37CyLCIv-3/view?usp=sharing", "f": "story-1.jpg"}, {"c": "Amazon video ad for an agro-food brand", "l": "https://drive.google.com/file/d/1hrk7K65VbC3Owdl6wC8SDsbkHPgUAZft/view?usp=sharing", "f": "story-2.jpg"}, {"c": "Documentary-style long-form brand story for an MBA college recruitment brand", "l": "https://drive.google.com/file/d/1Fl09HpfKSx9pXpDiQ_uMkQ1oq1GM29gM/view?usp=sharing", "f": "story-3.jpg"}]}, {"k": "design", "t": "Static Ad Design", "d": "Static ad creatives for paid campaigns that balance brand aesthetics with conversion: hook-driven visuals, product clarity and audience targeting.", "tools": ["Photoshop", "Canva"], "skills": ["Creative Ideation", "Design"], "items": [{"c": "Direct-selling ad creative for a streetwear brand", "l": "", "f": "design-1.jpg"}, {"c": "Lifestyle product ad creative for a streetwear brand", "l": "", "f": "design-2.jpg"}, {"c": "Offer creative for a home decor brand", "l": "", "f": "design-3.jpg"}, {"c": "Offer creative for a hair care brand", "l": "", "f": "design-4.jpg"}, {"c": "Offer creative for a hair care brand", "l": "", "f": "design-5.jpg"}, {"c": "Static ad for a clothing brand", "l": "", "f": "design-6.jpg"}, {"c": "Static ad for a clothing brand", "l": "", "f": "design-7.jpg"}, {"c": "Instagram Story creative for Rakhi (dry cleaning brand)", "l": "", "f": "design-8.jpg"}, {"c": "Instagram Story creative for Janmashtami (dry cleaning brand)", "l": "", "f": "design-9.jpg"}]}, {"k": "library", "t": "Creative Library", "d": "Short-form experiments across formats: voiceover ads, UGC-style creatives, talking heads and VSL ads, each built on strong hooks, platform-native pacing and retention-driven storytelling.", "tools": ["Adobe Premiere Pro", "Adobe After Effects", "Magnific AI", "Flow"], "skills": ["Creative Ideation", "Video Editing"], "items": [{"c": "Hindi VO video ad for a tea brand (hibiscus tea)", "l": "https://drive.google.com/file/d/1ZF-Uz5xwaHk9SXEcntB6Nug3uLcaobxi/view?usp=sharing", "f": "library-1.jpg"}, {"c": "Ad banner video for an Ayurvedic wellness brand", "l": "https://drive.google.com/file/d/1fwWnnqpsaf27FOG8_-PSB1OSSOW_oRlI/view?usp=drive_link", "f": "library-2.jpg"}, {"c": "VSL ad for an Ayurvedic healthcare brand", "l": "https://drive.google.com/file/d/1xyl6wFiibf9kabxQ9EUxJgYpckcBr99r/view?usp=sharing", "f": "library-3.jpg"}, {"c": "AI VSL ad for a skincare brand", "l": "https://drive.google.com/file/d/1Lkd-uvnXTzPrr0DiA3DP8gwZMzk8-iZ9/view?usp=sharing", "f": "library-4.jpg"}, {"c": "Social media reel for an influencer", "l": "https://drive.google.com/file/d/1Rv6OrGGqwygbNAEiqTgX2hGYv_HivywK/view?usp=sharing", "f": "library-5.jpg"}]}];
+const SIZES={"ugc-1.jpg": [362, 388], "ugc-2.jpg": [408, 478], "ugc-3.jpg": [409, 500], "ugc-4.jpg": [448, 557], "ugc-5.jpg": [413, 483], "ugc-6.jpg": [408, 599], "ugc-7.jpg": [372, 538], "ugc-8.jpg": [407, 565], "ugc-9.jpg": [480, 652], "ugc-10.jpg": [480, 610], "ugc-11.jpg": [480, 634], "ugc-12.jpg": [411, 635], "ugc-13.jpg": [407, 622], "ugc-14.jpg": [361, 652], "ugc-15.jpg": [335, 593], "ai-1.jpg": [410, 523], "ai-2.jpg": [474, 758], "ai-3.jpg": [371, 666], "ai-4.jpg": [403, 588], "ai-5.jpg": [404, 590], "ai-6.jpg": [405, 588], "ai-7.jpg": [375, 567], "ai-8.jpg": [376, 511], "ai-9.jpg": [367, 536], "ai-10.jpg": [480, 774], "ai-11.jpg": [337, 448], "ai-12.jpg": [480, 617], "ai-13.jpg": [480, 684], "ai-14.jpg": [480, 727], "ai-15.jpg": [324, 590], "ai-16.jpg": [364, 647], "ai-17.jpg": [353, 645], "ai-18.jpg": [415, 687], "ai-19.jpg": [381, 643], "ai-20.jpg": [411, 708], "ai-21.jpg": [403, 716], "ai-22.jpg": [362, 638], "ai-23.jpg": [368, 645], "ai-24.jpg": [358, 647], "ai-25.jpg": [348, 636], "ai-26.jpg": [361, 645], "ai-27.jpg": [382, 663], "static-1.jpg": [408, 579], "static-2.jpg": [409, 505], "static-3.jpg": [411, 551], "static-4.jpg": [412, 598], "static-5.jpg": [405, 513], "static-6.jpg": [444, 742], "static-7.jpg": [378, 580], "static-8.jpg": [380, 571], "static-9.jpg": [392, 602], "story-1.jpg": [408, 531], "story-2.jpg": [480, 268], "story-3.jpg": [480, 270], "design-1.jpg": [480, 480], "design-2.jpg": [480, 480], "design-3.jpg": [473, 477], "design-4.jpg": [480, 481], "design-5.jpg": [480, 479], "design-6.jpg": [480, 479], "design-7.jpg": [480, 480], "design-8.jpg": [480, 853], "design-9.jpg": [480, 853], "library-1.jpg": [377, 529], "library-2.jpg": [480, 831], "library-3.jpg": [412, 586], "library-4.jpg": [407, 590], "library-5.jpg": [410, 600], "profile.png": [700, 700]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const items=[];CATS.forEach(c=>c.items.forEach((it,i)=>{items.push({...it,k:c.k,cat:c.t,img:it.f,s:SIZES[it.f]||[400,600]})}));
+const $=id=>document.getElementById(id);
+$('st-n').textContent=items.length;
+
+/* timeline tracks */
+const tl=$('tl');
+tl.insertAdjacentHTML('afterbegin',CATS.map(c=>`<button class="tr" type="button" data-k="${c.k}" style="--c:var(--c-${c.k})"><span class="lab">${esc(c.t)}</span><span class="clips">${c.items.slice(0,9).map(it=>`<i style="background-image:url(${it.f})"></i>`).join('')}</span></button>`).join(''));
+tl.addEventListener('click',e=>{const b=e.target.closest('.tr');if(!b)return;setCat(b.dataset.k);$('work').scrollIntoView()});
+
+/* monitor */
+const order=[];for(let r=0;r<6;r++)CATS.forEach(c=>{const a=items.filter(i=>i.k===c.k);if(a[r])order.push(a[r])});
+const mon=$('mon');mon.innerHTML=[0,1,2].map(i=>`<figure class="${i===1?'prog':''}"><img alt=""><figcaption></figcaption></figure>`).join('');
+const figs=[...mon.children];let pos=0,frame=0;
+const show=()=>{figs.forEach((f,i)=>{const it=order[(pos+i)%order.length];const im=f.querySelector('img');im.src=it.img;im.alt=it.c;f.querySelector('figcaption').textContent=it.cat})};
+show();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const head=$('head'),tc=$('tc');
+const tick=()=>{frame++;const p=(frame%400)/400;head.style.setProperty('--p',p);const t=frame*0.04;const ff=Math.floor(frame%25),s=Math.floor(t)%60,m=Math.floor(t/60)%60;tc.textContent=`00:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}:${String(ff).padStart(2,'0')}`;if(frame%100===0){pos=(pos+1)%order.length;show()}};
+if(!reduce){const loop=()=>{tick();requestAnimationFrame(loop)};requestAnimationFrame(loop)}else{head.style.setProperty('--p',.35)}
+
+/* filters + grid */
+let cur='all';
+const tools=[...new Set([...CATS.flatMap(c=>c.tools),'Claude'])],skills=[...new Set(CATS.flatMap(c=>c.skills))];
+$('tools').innerHTML=tools.map(t=>`<span>${esc(t)}</span>`).join('');
+$('skills').innerHTML=skills.map(t=>`<span>${esc(t)}</span>`).join('');
+const renderFilters=()=>{$('filters').innerHTML=`<button type="button" data-k="all" aria-pressed="${cur==='all'}">All <span>${items.length}</span></button>`+CATS.map(c=>`<button type="button" data-k="${c.k}" style="--c:var(--c-${c.k})" aria-pressed="${cur===c.k}"><i></i>${esc(c.t)} <span>${c.items.length}</span></button>`).join('')};
+let shown=[];
+const render=()=>{renderFilters();
+  const b=$('brief');const c=CATS.find(x=>x.k===cur);
+  if(c){b.hidden=false;b.innerHTML=`<div><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p></div><dl><div><dt>Tools</dt><dd class="chips" style="margin:0">${c.tools.map(t=>`<span>${esc(t)}</span>`).join('')}</dd></div><div><dt>Skills</dt><dd class="chips" style="margin:0">${c.skills.map(t=>`<span>${esc(t)}</span>`).join('')}</dd></div></dl>`}else b.hidden=true;
+  shown=cur==='all'?items:items.filter(i=>i.k===cur);
+  $('grid').innerHTML=shown.map((it,i)=>`<button class="card" type="button" data-i="${i}" style="--c:var(--c-${it.k})"><img src="${it.img}" width="${it.s[0]}" height="${it.s[1]}" loading="lazy" alt="${esc(it.c)}"><span class="meta"><span class="cap">${esc(it.c)}</span><span class="tag"><i></i>${esc(it.cat)}<b>${it.l?(it.k==='design'?'View':'Watch ↗'):'View'}</b></span></span></button>`).join('')};
+const setCat=k=>{cur=k;render()};
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCat(b.dataset.k)});
+render();
+
+/* viewer */
+const V=$('viewer');let vi=0,last=null;
+const openV=i=>{vi=(i+shown.length)%shown.length;const it=shown[vi];$('vimg').src=it.img;$('vimg').alt=it.c;$('vcap').textContent=it.c;$('vtag').style.setProperty('--c',`var(--c-${it.k})`);$('vtag').innerHTML=`<i></i>${esc(it.cat)} · ${vi+1} of ${shown.length}`;
+  $('vact').innerHTML=it.l?`<a class="btn rec" href="${esc(it.l)}" target="_blank" rel="noopener">${it.l.includes('instagram')?'Watch on Instagram':'Watch the video'} ↗</a><div class="note">Opens in a new tab</div>`:`<div class="note">${it.k==='design'?'Static ad creative':'Full video available on request'}</div>`;
+  if(V.hidden){last=document.activeElement;V.hidden=false;document.body.style.overflow='hidden';$('vx').focus()}};
+const closeV=()=>{V.hidden=true;document.body.style.overflow='';last&&last.focus()};
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openV(+c.dataset.i)});
+$('vx').addEventListener('click',closeV);
+$('vprev').addEventListener('click',()=>openV(vi-1));$('vnext').addEventListener('click',()=>openV(vi+1));
+V.addEventListener('click',e=>{if(e.target===V)closeV()});
+document.addEventListener('keydown',e=>{if(V.hidden)return;if(e.key==='Escape')closeV();if(e.key==='ArrowRight')openV(vi+1);if(e.key==='ArrowLeft')openV(vi-1)});
+
+/* copy email */
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('vineetchakraborty111@gmail.com');$('copied').textContent='Email copied.'}catch(e){$('copied').textContent='Copy blocked here: select the address above.'}});
+}
+</script>
+</body>
+</html>
